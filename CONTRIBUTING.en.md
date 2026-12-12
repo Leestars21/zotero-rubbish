@@ -24,7 +24,24 @@ python -m unittest discover -s tests
 
 Tests use fictional data and temporary directories without accessing a live Zotero library. If Codex skill-creator is installed, its `scripts/quick_validate.py` can check the inner `zotero-rubbish/` skill directory. GitHub Actions runs the local regression tests.
 
-For documentation changes, check relative links, anchors, image references and rendered Markdown; synchronize both READMEs. For reading-page changes, use fictional fixtures to check desktop and narrow layouts, stable numbers, batch decisions, reading confirmation, and import/export. Do not use live library data for screenshots or examples.
+For documentation changes, check relative links, anchors, image references and rendered Markdown; synchronize both READMEs. View both languages at desktop and narrow widths, in light and dark themes. Record local compatibility previews separately from GitHub pages, and leave unseen scenarios unverified. For reading-page changes, use fictional fixtures to check desktop and narrow layouts, stable numbers, batch decisions, reading confirmation, and import/export. Do not use live library data for screenshots or examples.
+
+## Preview the public example
+
+README scores and original collections come from `tests/fixtures/sample-inventory.json`; human decisions, moves and restoration are a synthetic demonstration. Keep record numbers, scores, evidence and original memberships consistent with the fixture when updating the example. Never present synthetic decisions as live operation receipts.
+
+Run these PowerShell commands from the repository root to generate a local reading page from the same public fixture:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$previewProject = Join-Path ([System.IO.Path]::GetTempPath()) ('zotero-rubbish-preview-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $previewProject | Out-Null
+python .\zotero-rubbish\scripts\review.py create --input .\tests\fixtures\sample-inventory.json --project $previewProject --run-id fictional-preview
+$previewPage = Join-Path $previewProject '.zotero-rubbish\runs\fictional-preview\review.html'
+Write-Output $previewPage
+```
+
+Open the printed page path in a browser. All decisions start as pending; you can search, mark papers and export synthetic decisions. These actions only affect local files. Zotero links use fictional item identities; do not open them to check a live library. The preview neither connects to Zotero nor moves or restores papers. Keep generated files and screenshots in the temporary directory, outside Git.
 
 ## Changes and feedback
 

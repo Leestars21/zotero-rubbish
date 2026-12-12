@@ -1,69 +1,51 @@
-# Zotero Rubbish Literature Screening
+# Zotero Rubbish
 
 [中文](README.md) | English
 
-Project website: [Leestars21/zotero-rubbish](https://github.com/Leestars21/zotero-rubbish)
+Prioritize your Zotero reading, then choose to keep, defer, or move papers into a recoverable **!Rubbish** collection.
 
-Prioritize Zotero literature using the research question and background you supply
-for this invocation, then record your reading decisions in a local page. After an
-explicit execution request, move selected papers into a recoverable **!Rubbish**
-collection while preserving their items, PDFs, notes and annotations.
+[Get started](#get-started) · [Review example](#review-example) · [Installation](#installation) · [Restore](#local-results-and-restoration) · [Development](CONTRIBUTING.en.md)
 
-[Installation](#installation) · [Usage examples](#usage-examples) · [Results and restoration](#local-results-and-restoration) · [Contributing](CONTRIBUTING.en.md)
+## Review example
 
-## When to use it
+**Synthetic demonstration.** Scores and original collections come from the [public fictional fixture](tests/fixtures/sample-inventory.json). Human decisions, moves and restoration illustrate the workflow.
 
-- Screen an entire library or a topic collection, including its subcollections
-  by default.
-- Prioritize reading for your current question, methodological background, and
-  research stage.
-- Quarantine papers you have read and found unsuitable, record reasons, and
-  restore them later.
+> Find numerical methods for heat conduction in heterogeneous materials, with clear derivations and reproducible examples.
 
-A 0–5 research-fit score includes evidence and a rationale from readable abstracts
-or body passages. Usable existing MinerU parses are preferred and retain source
-locators; other readable sources are used when no usable parse is available.
-Missing Zotero abstracts do not prevent scoring from parsed abstracts or body
-passages. Insufficient evidence is marked explicitly.
+- **Keep · R0002**: fictional paper B, a finite volume method. Fit score **5/5**; its abstract describes relevant derivations and reproducible examples.
+- **Defer · R0003**: fictional paper C, a materials method awaiting an abstract. **More evidence needed**; the title alone does not establish its fit.
+- **Proposed move · R0001**: fictional paper A, a food-packaging market survey. Fit score **1/5**, with little relevance to this question; the fictional reader has read it and confirmed the decision.
 
-Low scores guide reading without triggering moves. Papers you do not understand
-yet can be deferred. Scores describe fit for the current research question,
-rather than paper quality.
+**Move preview:** remove R0001 from “示例主题” (Example topic) and “其他主题” (Other topic), and add it to !Rubbish. Keep the original item, PDFs, notes and annotations.
 
-## The reading page
+**Restore preview:** add back those two original collections, then remove the !Rubbish membership added by this workflow. Preserve memberships added later.
 
-No new plugin or permanent service is needed. Open the generated `review.html`:
+You can [generate the reading page from this fixture locally](CONTRIBUTING.en.md#preview-the-public-example). No live library operation was performed for this example.
 
-1. Search, sort, and select papers to read; record numbers remain stable.
-2. Follow links to Zotero items or their PDFs.
-3. Mark keep, defer, or move to !Rubbish, individually or in a batch, with optional reasons.
-4. Confirm you have read proposed rejections and export the decisions together.
-5. Return to the AI for a concrete preview. Collection changes require your
-   explicit execution instruction.
+## Get started
 
-One exported file submits the decisions without copying paper titles repeatedly.
-For separate reading sessions, export progress and import it next time. Save
-before closing; the page does not rely on automatic saving.
+1. [Install the skill](#installation). Have Zotero Desktop, an existing Zotero integration, Python 3.10+ and a modern browser available. Local utilities use only the Python standard library.
+2. Give the AI your current direction, question, background and scope: an entire library or a named collection. Subcollections are included by default. Save results in your current project.
+3. Open the generated `review.html`, choose and read papers, mark keep, defer or move, and export your decisions. Return to the AI to check the preview.
 
-**Removal rule:** even when screening one collection, the default removes all
-original memberships from approved papers, leaving only !Rubbish. The preview
-lists those memberships. Explicitly request any memberships you want to retain
-before execution. PDFs and notes stay in Zotero; they are not copied into the
-results directory.
+Use this first request:
 
-## Dependencies
+```text
+Use $zotero-rubbish.
+I am a graduate student starting heat conduction in heterogeneous materials.
+I want to learn numerical methods. I know basic differential equations and
+numerical computing, and want clear derivations and reproducible examples.
+Screen the "Heat Conduction" collection including subcollections, and save
+results in this project. Wait for me to choose and read papers after scoring.
+```
 
-- Codex or another AI client that can load `SKILL.md` and work with local files.
-- Zotero Desktop and an existing integration that can read papers and
-  memberships, create collections, and change memberships. llm-for-zotero MCP
-  is preferred; a read-only connection cannot perform moves.
-- Python 3.10+. Local page and record utilities use only the standard library.
-- A modern browser supporting local HTML and file download/upload.
+Scores use the profile supplied for this invocation and readable abstracts or body passages, with reasons and source locators. Usable existing MinerU parses are preferred.
+A missing Zotero abstract still allows scoring from a parsed abstract or body evidence; insufficient evidence is marked explicitly.
+**Scores guide reading, never trigger moves, and do not measure paper quality.** You can defer papers you do not understand yet.
 
-Live library moves have not been tested. Initial validation covers synthetic
-library workflows, local records, and browser interactions. Actual runs
-recheck connectivity, capabilities, and item state. When the connection is
-unavailable, progress is retained and unfinished steps are identified.
+The integration needs to read papers and memberships, create collections and change memberships; llm-for-zotero MCP is preferred.
+A read-only connection cannot perform moves. **Live library moves have not been tested**; existing validation covers fictional library workflows, local records and browser interactions.
+Actual runs recheck connectivity, capabilities and item state. If the connection is unavailable, progress is retained and unfinished steps are identified.
 
 ## Installation
 
@@ -98,32 +80,28 @@ Start a new Codex session to check that `$zotero-rubbish` is available.
 The installed directory should contain `SKILL.md` directly; do not copy the
 entire outer repository.
 
-## Usage examples
+## Read, save and execute
 
-Supply the direction and profile for the first screening:
+Search, sort and mark papers individually or in a batch; stable record numbers make later checks easier. Links open Zotero items or PDFs.
+Confirm you have read proposed moves, then export the decisions together. For separate reading sessions, export progress and import it next time.
+Save before closing; the page does not rely on automatic saving or a permanent service.
 
-    Use $zotero-rubbish.
-    My direction is heat conduction in heterogeneous materials. I want to learn
-    reproducible numerical methods. I am a graduate student starting this topic,
-    with basic differential equations and numerical computing knowledge.
-    I want clear derivations and reproducible examples.
-    Screen the "Heat Conduction" collection including subcollections, and save
-    results in this project. Wait for me to choose and read papers after scoring.
+Exporting saves decisions and **does not authorize execution**. Return to the AI for a concrete preview:
 
-Resume the same batch:
+```text
+Continue batch <run ID>. I explicitly confirm using its saved research profile.
+I have exported my decisions. Please check them and show the move preview.
+```
 
-    Continue batch <run ID>. I explicitly confirm using its saved research profile.
-    I have exported my decisions. Please check them and show the move preview.
+The default removes **all original memberships** from approved papers, including collections outside the screening scope, leaving only !Rubbish.
+Request any memberships you want to retain before execution. After checking, explicitly ask to execute:
 
-Execute after checking:
+```text
+Execute this batch's read-confirmed decisions. Move approved papers out of
+all original collections into !Rubbish.
+```
 
-    Execute this batch's read-confirmed decisions. Move approved papers out of
-    all original collections into !Rubbish.
-
-Restore later:
-
-    Use $zotero-rubbish for batch <run ID>, using its saved profile as I confirm.
-    Restore R0001 to its recorded original collections, keeping later memberships.
+When an explicit instruction already authorizes this batch's specific moves, the AI shows the preview and continues without asking again.
 
 ## Local results and restoration
 
@@ -137,6 +115,11 @@ Timeouts trigger verification before resuming. Restoration adds back original
 memberships before removing !Rubbish that this workflow added, preserving later
 user-added memberships. If an original collection was deleted, you choose the
 restoration target.
+
+```text
+Use $zotero-rubbish for batch <run ID>, using its saved profile as I confirm.
+Restore R0001 to its recorded original collections, keeping later memberships.
+```
 
 Local results carry Git ignore rules and are not public repository content.
 Do not submit real profiles, inventories, decisions, full PDFs, or Zotero
@@ -160,4 +143,4 @@ include secrets, private libraries, or complete paper attachments.
 
 ## License
 
-MIT License. See `LICENSE`.
+MIT License. See [LICENSE](LICENSE).
