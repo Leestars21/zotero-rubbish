@@ -4,11 +4,12 @@
 
 Project website: [Leestars21/zotero-rubbish](https://github.com/Leestars21/zotero-rubbish)
 
-Score Zotero literature against the research direction and profile you supply for
-this invocation, then make your reading decisions in a local page. After your
-explicit execution instruction, the AI moves approved papers out of all original
-collections into **!Rubbish**, preserving the original items, PDFs, notes,
-annotations, and reading records.
+Prioritize Zotero literature using the research question and background you supply
+for this invocation, then record your reading decisions in a local page. After an
+explicit execution request, move selected papers into a recoverable **!Rubbish**
+collection while preserving their items, PDFs, notes and annotations.
+
+[Installation](#installation) · [Usage examples](#usage-examples) · [Results and restoration](#local-results-and-restoration) · [Contributing](CONTRIBUTING.en.md)
 
 ## When to use it
 
@@ -19,18 +20,15 @@ annotations, and reading records.
 - Quarantine papers you have read and found unsuitable, record reasons, and
   restore them later.
 
-A simple 0–5 research-fit score includes a rationale and actual evidence.
-Check existing MinerU data before scoring. **Prefer usable parsed content
-matched to the paper's live identities**, reading its original abstract and
-relevant body passages. A missing Zotero abstract does not prevent scoring
-from a MinerU abstract or body evidence. Record abstract and body reading
-separately, with source files and section or line locators.
+A 0–5 research-fit score includes evidence and a rationale from readable abstracts
+or body passages. Usable existing MinerU parses are preferred and retain source
+locators; other readable sources are used when no usable parse is available.
+Missing Zotero abstracts do not prevent scoring from parsed abstracts or body
+passages. Insufficient evidence is marked explicitly.
 
-Without usable MinerU data, fall back to the Zotero abstract and other readable
-body sources. Mark insufficient evidence only when the available material
-cannot support a judgment. Reuse existing parses without running MinerU or
-backfilling abstracts. Low scores do not automatically move papers. Papers
-you do not understand yet can be deferred.
+Low scores guide reading without triggering moves. Papers you do not understand
+yet can be deferred. Scores describe fit for the current research question,
+rather than paper quality.
 
 ## The reading page
 
@@ -73,7 +71,12 @@ unavailable, progress is retained and unfinished steps are identified.
 
 Give Codex this prompt:
 
-    Install zotero-rubbish from https://github.com/Leestars21/zotero-rubbish into my Codex skills directory, preserve existing content, and verify the installation.
+```text
+Install the inner zotero-rubbish skill from
+https://github.com/Leestars21/zotero-rubbish into my user-level skill directory.
+Check for an existing installation first, preserve its content, and verify
+that the installed directory contains SKILL.md directly.
+```
 
 ### Install manually
 
@@ -83,12 +86,17 @@ The installed folder should contain `SKILL.md` directly.
 
 Windows PowerShell example, when the same skill is not already installed:
 
-    git clone https://github.com/Leestars21/zotero-rubbish
-    Copy-Item -Recurse .\zotero-rubbish\zotero-rubbish "$env:USERPROFILE\.codex\skills\zotero-rubbish"
+```powershell
+$ErrorActionPreference = 'Stop'
+git clone https://github.com/Leestars21/zotero-rubbish
+$skillTarget = Join-Path $env:USERPROFILE '.codex\skills\zotero-rubbish'
+if (Test-Path -LiteralPath $skillTarget) { throw 'Skill folder already exists.' }
+Copy-Item -LiteralPath '.\zotero-rubbish\zotero-rubbish' -Destination $skillTarget -Recurse
+```
 
 Start a new Codex session to check that `$zotero-rubbish` is available.
-For local development, a directory junction may point to the inner skill folder
-so edits reach the installed entry. Handle its target before moving the repository.
+The installed directory should contain `SKILL.md` directly; do not copy the
+entire outer repository.
 
 ## Usage examples
 
@@ -134,19 +142,15 @@ Local results carry Git ignore rules and are not public repository content.
 Do not submit real profiles, inventories, decisions, full PDFs, or Zotero
 databases in public feedback.
 
-## Validation and feedback
+Local page and record utilities use the Python standard library. Generated pages
+load no external resources. How the AI reads and transmits literature depends on
+your client and Zotero integration.
 
-Run the local workflow tests with fictional data:
+## Documentation and feedback
 
-    python -m unittest discover -s tests -v
-
-If Codex skill-creator is installed, its `quick_validate.py` can check the
-inner `zotero-rubbish/` skill folder. Browser checks cover searching, stable
-numbers after sorting, batch decisions, reading confirmation, export/reimport,
-and desktop and narrow-screen layouts.
-Regression tests also cover accepting MinerU abstract/body scores without a
-Zotero abstract and preserving source locators in sessions and reading pages.
-The AI matches and reads caches through existing interfaces.
+- [Local batches, scoring evidence and resuming](zotero-rubbish/references/local-workflow.md)
+- [Zotero moves, verification and restoration](zotero-rubbish/references/zotero-operations.md)
+- [Development, tests and contributing](CONTRIBUTING.en.md)
 
 Report problems or suggestions through
 [Issues](https://github.com/Leestars21/zotero-rubbish/issues), or submit a PR.

@@ -4,9 +4,11 @@
 
 项目主页：[Leestars21/zotero-rubbish](https://github.com/Leestars21/zotero-rubbish)
 
-根据你本次提供的研究方向和画像，对 Zotero 文献做适配评分，再通过一个
-本地阅读页面完成人工判断。你明确要求执行后，AI 将确认不合适的文献移出
-全部原分类并加入 **!Rubbish**，保留原文献、PDF、笔记、批注和阅读记录。
+根据你本次提供的研究方向和学习背景，为 Zotero 文献安排阅读优先级，再通过
+本地页面记录人工判断。明确要求执行后，将选中文献移入可恢复的 **!Rubbish**
+分类，保留原条目、PDF、笔记和批注。
+
+[安装](#安装) · [使用示例](#使用示例) · [结果与恢复](#本地结果与恢复) · [贡献指南](CONTRIBUTING.md)
 
 ## 适合什么场景
 
@@ -14,15 +16,12 @@
 - 按研究方向、方法基础和当前需要安排阅读顺序。
 - 阅读后批量隔离不适合当前研究的文献，记录理由，方便以后找回或恢复。
 
-采用简单的 0–5 分适配评分，附依据和理由。评分前检查已有 MinerU 数据，
-**存在与文献正确对应的可用解析内容时，优先读取原始摘要及相关正文。**
-即使 Zotero 没有摘要，也可以依据 MinerU 摘要或正文评分；只读摘要和
-补读正文分别记录，并保留来源文件及章节或行范围。
+采用 0–5 分适配评分，附实际可读摘要或正文的依据和理由。已有可用 MinerU
+解析时优先复用，并保留来源定位；没有可用解析时使用其他可读来源，证据不足
+则明确标记。缺少 Zotero 摘要不妨碍依据已解析的摘要或正文评分。
 
-没有可用 MinerU 数据时，回退到 Zotero 摘要和其他可读取正文；只有实际
-证据不足才标为待补证据。复用已有解析数据，不自动运行 MinerU 或回填
-摘要。低分只用于安排阅读，不自动触发移动。暂时看不懂的文献可以标为
-“暂缓”。
+低分只影响阅读优先级，不自动触发移动。暂时看不懂的文献可以标为“暂缓”。
+评分反映对当前研究的适配程度，不是文献质量指标。
 
 ## 阅读页面
 
@@ -59,7 +58,11 @@
 
 把下面这句话交给 Codex：
 
-    请从 https://github.com/Leestars21/zotero-rubbish 安装 zotero-rubbish skill 到我的 Codex skills 目录，保留已有内容并验证安装。
+```text
+请从 https://github.com/Leestars21/zotero-rubbish 安装仓库内部的
+zotero-rubbish Skill 到我的用户级 skills 目录。
+先检查同名安装，保留已有内容，并验证安装目录中能直接找到 SKILL.md。
+```
 
 ### 手动安装
 
@@ -69,12 +72,16 @@
 
 Windows PowerShell 示例，在尚未安装同名技能时执行：
 
-    git clone https://github.com/Leestars21/zotero-rubbish
-    Copy-Item -Recurse .\zotero-rubbish\zotero-rubbish "$env:USERPROFILE\.codex\skills\zotero-rubbish"
+```powershell
+$ErrorActionPreference = 'Stop'
+git clone https://github.com/Leestars21/zotero-rubbish
+$skillTarget = Join-Path $env:USERPROFILE '.codex\skills\zotero-rubbish'
+if (Test-Path -LiteralPath $skillTarget) { throw 'Skill folder already exists.' }
+Copy-Item -LiteralPath '.\zotero-rubbish\zotero-rubbish' -Destination $skillTarget -Recurse
+```
 
 安装完成后新开一个 Codex 会话，检查 `$zotero-rubbish` 是否可用。
-本机维护时也可以使用目录链接指向仓库内部同名技能文件夹，让修改同步到
-安装入口；移动仓库前需处理链接目标。
+安装目录应直接包含 `SKILL.md`，不要复制整个外层仓库。
 
 ## 使用示例
 
@@ -114,18 +121,14 @@ Windows PowerShell 示例，在尚未安装同名技能时执行：
 本地结果带有 Git 忽略规则，不属于公开仓库内容。分享反馈时不要提交
 真实研究画像、文献清单、决定文件、完整 PDF 或 Zotero 数据库。
 
-## 验证与反馈
+本地页面与记录工具只使用 Python 标准库，生成页面不加载外部资源。AI 读取
+文献的范围和传输方式取决于所用客户端及 Zotero 集成。
 
-仓库内使用虚构数据验证本地流程：
+## 文档与反馈
 
-    python -m unittest discover -s tests -v
-
-如果安装了 Codex 的 skill-creator，也可以用其 `quick_validate.py`
-检查仓库内部的 `zotero-rubbish/` 技能目录。
-浏览器检查覆盖搜索、排序后编号不变、批量判断、阅读确认、决定导出与
-重新导入，以及桌面和窄屏布局。
-回归测试还覆盖缺少 Zotero 摘要时接收 MinerU 摘要/正文评分，以及来源
-定位在会话和阅读页面中的保留；缓存匹配和读取由 AI 经现有接口完成。
+- [本地批次、评分证据与续办](zotero-rubbish/references/local-workflow.md)
+- [Zotero 移动、核验与恢复](zotero-rubbish/references/zotero-operations.md)
+- [开发、测试与贡献](CONTRIBUTING.md)
 
 发现问题或有改进建议，欢迎在
 [Issues](https://github.com/Leestars21/zotero-rubbish/issues) 反馈或提交 PR。
